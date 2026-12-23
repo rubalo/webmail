@@ -235,7 +235,7 @@ export function renderReaderSenderHeaders(p: ReaderSenderHeaderProps): ReactNode
                         </button>)}
                         {!isDraft && !isScheduled && senderLineButton(reply)}
                         {!isDraft && !isScheduled && onReplyAll && senderLineButton(replyAll)}
-                        {inConversation && !isDraft && !isScheduled && onForward && senderLineButton(forward)}
+                        {!isDraft && !isScheduled && onForward && senderLineButton(forward)}
                         {/* This message's own ⋮, as each message of the conversation has. */}
                         {mvBefore.length + mvAfter.length > 0 && (
                           <ConversationMessageMenu

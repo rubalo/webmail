@@ -246,6 +246,20 @@ describe('folding', () => {
       expect(container.querySelector('[data-mv-reply-row]')).not.toBeNull();
     });
 
+    it.each([
+      ['the open message of a conversation', (open: Email) => [mail(1), open]],
+      ['a message on its own', (open: Email) => [open]],
+    ])('forwards from the sender line of %s, after Reply all and without folding it', (_name, conversation) => {
+      const open = withBody(mail(2), 'Open body');
+      const onForward = vi.fn();
+      const { container } = renderViewer(conversation(open), open, { onReply: vi.fn(), onReplyAll: vi.fn(), onForward });
+      const labels = [...container.querySelectorAll('[data-mv-sender-actions] button')].map((b) => b.getAttribute('aria-label'));
+      expect(labels.slice(0, 4)).toEqual(['star', 'reply', 'reply_all', 'forward']);
+      fireEvent.click(container.querySelector('[data-mv-sender-actions] button[aria-label="forward"]')!);
+      expect(onForward).toHaveBeenCalledTimes(1);
+      expect(container.querySelector('[data-mv-open-folded]')).toBeNull();
+    });
+
     it('replies to all from the clicked sibling without folding it or targeting the selected message', () => {
       const first = withBody(mail(1, { to: [{ email: 'team@example.com' }], keywords: {} }), 'First body');
       const open = withBody(mail(2), 'Open body');
@@ -262,10 +276,11 @@ describe('folding', () => {
       expect(expandedIds(container)).toEqual(['m1']);
     });
 
-    it.each([{ keywords: { $draft: true } }, { isScheduled: true }])('does not add a selected-header reply-all action for %o', (flags) => {
+    it.each([{ keywords: { $draft: true } }, { isScheduled: true }])('does not add a selected-header reply-all or forward action for %o', (flags) => {
       const open = withBody(mail(2, flags), 'Open body');
-      const { container } = renderViewer([mail(1), open], open, { onReplyAll: vi.fn() });
+      const { container } = renderViewer([mail(1), open], open, { onReplyAll: vi.fn(), onForward: vi.fn() });
       expect(container.querySelector('[data-mv-sender-actions] button[aria-label="reply_all"]')).toBeNull();
+      expect(container.querySelector('[data-mv-sender-actions] button[aria-label="forward"]')).toBeNull();
     });
 
     it.each([{ keywords: { $draft: true } }, { isScheduled: true }])('does not add sibling-header reply actions for %o', (flags) => {
